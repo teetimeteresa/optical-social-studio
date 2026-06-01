@@ -1,27 +1,30 @@
 import React, { useState, useEffect } from 'react'
 import { getCategories, getToneOptions, getVariationOptions } from '../lib/generator/contentGenerator'
 import { getGeneratorProfile } from '../lib/db/profiles'
+import { generateContentWithGuard } from '../lib/generator/contentGuard'
+import { saveGeneratedContent, saveToLibrary } from '../lib/db/content'
 
 export default function ContentGeneratorUI() {
   const [categories, setCategories] = useState([])
   const [tones, setTones] = useState({})
   const [variations, setVariations] = useState({})
   const [userProfile, setUserProfile] = useState(null)
-  
+
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedPlatform, setSelectedPlatform] = useState('Instagram')
   const [selectedTone, setSelectedTone] = useState('Relatable')
   const [selectedVariation, setSelectedVariation] = useState('')
   const [customContext, setCustomContext] = useState('')
-  
+
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedContent, setGeneratedContent] = useState(null)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     setCategories(getCategories())
     setTones(getToneOptions())
     setVariations(getVariationOptions())
-    
+
     // Fetch user profile for generation context
     getGeneratorProfile().then(profile => {
       setUserProfile(profile)
@@ -31,25 +34,67 @@ export default function ContentGeneratorUI() {
     })
   }, [])
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setIsGenerating(true)
-    // Mock generation for now - in real app would call buildAIPayload and then a backend function
-    setTimeout(() => {
-      setGeneratedContent({
-        platform: selectedPlatform,
-        category: categories.find(c => c.id === parseInt(selectedCategory))?.name || 'Content',
-        text: `The bridge fit on your frames is where comfort meets style. 👓
+    setError(null)
 
-A poorly seated bridge leads to "frame-creep" all day long. That's why we obsess over the DBL measurement during every fitting. We want your eyewear to stay exactly where it belongs—perfectly aligned with your vision.
+    const params = {
+      categoryId: parseInt(selectedCategory),
+      platform: selectedPlatform,
+      userProfile,
+      customContext,
+      variationRequest: selectedVariation,
+      source: 'manual'
+    }
 
-${userProfile?.exams_available 
-  ? 'Book your comprehensive eye health check today.' 
-  : 'Bring your current prescription in and let us style your next look.'}
+    const { data, error: genError } = await generateContentWithGuard(params)
 
-#OpticalStyle #BoutiqueEyewear #FrameFit #InsiderOptician`,
-      })
+    if (genError) {
+      setError(genError)
       setIsGenerating(false)
-    }, 1500)
+      return
+    }
+
+    // Save to history automatically
+    await saveGeneratedContent({
+      category_id: data.categoryId,
+      category_name: data.categoryName,
+      platform: data.platform,
+      tone: data.tone,
+      variation: data.variation,
+      brand_voice: userProfile?.brand_voice,
+      prompt_text: data.prompt,
+      generated_text: data.generated_text || data.text, // Handle both if engine changes
+      custom_context: customContext,
+      exams_available_at_generation: userProfile?.exams_available,
+      source: 'manual'
+    })
+
+    setGeneratedContent({
+      ...data,
+      text: data.generated_text || data.text
+    })
+    setIsGenerating(false)
+  }
+
+  const handleSaveToLibrary = async () => {
+    if (!generatedContent) return
+
+    const { error: saveError } = await saveToLibrary({
+      content_text: generatedContent.text,
+      title: `${generatedContent.categoryName} - ${generatedContent.platform}`,
+      platform: generatedContent.platform,
+      category_id: generatedContent.categoryId,
+      category_name: generatedContent.categoryName,
+      tone: generatedContent.tone,
+      generated_content_id: generatedContent.id // if available from saveGeneratedContent
+    })
+
+    if (saveError) {
+      alert('Error saving to library')
+    } else {
+      alert('Saved to your library!')
+    }
   }
 
   const handleCopy = () => {
@@ -165,6 +210,16 @@ ${userProfile?.exams_available
                 </>
               )}
             </button>
+
+            {error && (
+              <div className="p-4 bg-red-50 border border-red-100 rounded-xl">
+                <p className="text-xs text-red-600 font-bold mb-1">{error.code === 'LIMIT_REACHED' ? 'Monthly Limit Reached' : 'Generation Error'}</p>
+                <p className="text-[10px] text-red-500">{error.message}</p>
+                {error.needsUpgrade && (
+                  <button className="mt-2 text-[10px] font-black text-red-700 uppercase underline">Upgrade to Pro</button>
+                )}
+              </div>
+            )}
           </div>
         </div>
         
@@ -212,6 +267,7 @@ ${userProfile?.exams_available
                   Copy
                 </button>
                 <button 
+                  onClick={handleSaveToLibrary}
                   className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-gray-600 hover:text-accent-600 hover:bg-white rounded-lg transition-all border border-transparent hover:border-gray-100"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

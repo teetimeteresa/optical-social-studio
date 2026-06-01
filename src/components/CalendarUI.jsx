@@ -1,19 +1,32 @@
 import React, { useState, useEffect } from 'react'
 import calendarGenerator from '../lib/generator/calendarGenerator'
 import { getGeneratorProfile } from '../lib/db/profiles'
+import { checkGenerationAvailability, generateContentWithGuard } from '../lib/generator/contentGuard'
+import { saveGeneratedContent } from '../lib/db/content'
 
 export default function CalendarUI() {
   const [calendar, setCalendar] = useState(null)
   const [loading, setLoading] = useState(false)
   const [userProfile, setUserProfile] = useState(null)
+  const [availability, setAvailability] = useState(null)
+  const [draftingId, setDraftingId] = useState(null)
+  const [draftedContent, setDraftedContent] = useState({})
 
   useEffect(() => {
     getGeneratorProfile().then(profile => {
       setUserProfile(profile)
     })
+    checkGenerationAvailability().then(res => {
+      setAvailability(res)
+    })
   }, [])
 
   const handleGenerateCalendar = async () => {
+    if (availability && !availability.available && availability.planTier === 'starter') {
+      alert(availability.reason || 'Upgrade to Pro to use the 30-Day Calendar.')
+      return
+    }
+    
     setLoading(true)
     // Simulate a bit of delay for effect
     setTimeout(() => {
@@ -26,6 +39,43 @@ export default function CalendarUI() {
       setCalendar(newCalendar)
       setLoading(false)
     }, 1000)
+  }
+
+  const handleDraftContent = async (item, index) => {
+    setDraftingId(index)
+    
+    const params = {
+      categoryId: item.categoryId,
+      platform: item.platform,
+      userProfile,
+      source: 'calendar'
+    }
+
+    const { data, error } = await generateContentWithGuard(params)
+
+    if (error) {
+      alert(error.message)
+    } else {
+      setDraftedContent({
+        ...draftedContent,
+        [index]: data.text
+      })
+      
+      // Save to history
+      await saveGeneratedContent({
+        category_id: data.categoryId,
+        category_name: data.categoryName,
+        platform: data.platform,
+        tone: data.tone,
+        brand_voice: userProfile?.brand_voice,
+        prompt_text: data.prompt,
+        generated_text: data.text,
+        exams_available_at_generation: userProfile?.exams_available,
+        source: 'calendar'
+      })
+    }
+    
+    setDraftingId(null)
   }
 
   if (!calendar && !loading) {
@@ -89,9 +139,33 @@ export default function CalendarUI() {
                   </div>
                   <h4 className="text-sm font-bold text-gray-800 line-clamp-1 mb-1">{item.categoryName}</h4>
                   <p className="text-[10px] text-gray-500 italic mb-3">Tone: {item.tone}</p>
-                  <button className="w-full py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-bold group-hover:bg-primary-600 group-hover:text-white transition-colors">
-                    Draft Content
-                  </button>
+                  
+                  {draftedContent[idx] ? (
+                    <div className="bg-slate-50 p-2 rounded-lg mb-3">
+                      <p className="text-[10px] text-gray-600 line-clamp-3 leading-tight">{draftedContent[idx]}</p>
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigator.clipboard.writeText(draftedContent[idx]);
+                          alert('Copied!');
+                        }}
+                        className="mt-2 text-[9px] font-black text-primary-600 uppercase"
+                      >
+                        Copy Text
+                      </button>
+                    </div>
+                  ) : (
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDraftContent(item, idx);
+                      }}
+                      disabled={draftingId === idx}
+                      className="w-full py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-bold group-hover:bg-primary-600 group-hover:text-white transition-colors disabled:opacity-50"
+                    >
+                      {draftingId === idx ? 'Generating...' : 'Draft Content'}
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

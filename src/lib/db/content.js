@@ -181,6 +181,20 @@ export async function toggleFavorite(id) {
 }
 
 /**
+ * Update saved content
+ */
+export async function updateSavedContent(id, updates) {
+  const { data, error } = await supabase
+    .from('saved_content')
+    .update(updates)
+    .eq('id', id)
+    .select()
+    .single()
+
+  return { data, error }
+}
+
+/**
  * Delete saved content
  */
 export async function deleteSavedContent(id) {

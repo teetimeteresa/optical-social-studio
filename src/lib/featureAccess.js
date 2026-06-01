@@ -69,11 +69,14 @@ export function checkFeatureAccess(subscription, featureName) {
       return { allowed: true, reason: null }
 
     case 'multi_location': {
-      const profileLocations = parseInt(subscription.number_of_locations || '1')
-      if (profileLocations > limits.locations) {
+      // Check against the actual locations table count
+      // The caller should pass locationCount in the subscription object,
+      // or we default to checking the profile's number_of_locations
+      const locationCount = subscription.location_count || parseInt(subscription.number_of_locations || '1')
+      if (locationCount > limits.locations) {
         return {
           allowed: false,
-          reason: `Your plan supports up to ${limits.locations} location${limits.locations !== 1 ? 's' : ''}. You have ${profileLocations}.`,
+          reason: `Your plan supports up to ${limits.locations} location${limits.locations !== 1 ? 's' : ''}. You currently have ${locationCount}. Upgrade to Agency to manage more.`,
         }
       }
       return { allowed: true, reason: null }

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import ContentGeneratorUI from '../components/ContentGeneratorUI'
 import CalendarUI from '../components/CalendarUI'
 import CampaignGeneratorUI from '../components/CampaignGeneratorUI'
+import SavedLibraryUI from '../components/SavedLibraryUI'
+import AdminDashboardUI from '../components/AdminDashboardUI'
 
 const quickActions = [
   { id: 'generator', label: 'New Post', description: 'Generate a social media post', color: 'bg-primary-500' },
@@ -13,6 +15,11 @@ const quickActions = [
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('overview')
+  const [isAdmin, setIsAdmin] = useState(true) // Set to true for development/review. In production, this comes from auth metadata.
+
+  const adminQuickActions = isAdmin ? [
+    { id: 'admin', label: 'Admin Panel', description: 'System health & prompts', color: 'bg-slate-800' }
+  ] : []
 
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: (
@@ -41,6 +48,11 @@ export default function Dashboard() {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
       </svg>
     )},
+    ...(isAdmin ? [{ id: 'admin', label: 'Admin Panel', icon: (
+      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+    )}] : []),
   ]
 
   const renderContent = () => {
@@ -78,7 +90,7 @@ export default function Dashboard() {
             <div className="mb-8">
               <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {quickActions.map((action, i) => (
+                {[...quickActions, ...adminQuickActions].map((action, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveTab(action.id)}
@@ -162,14 +174,22 @@ export default function Dashboard() {
         )
       case 'library':
         return (
-          <div className="py-20 text-center bg-white rounded-3xl border-2 border-dashed border-gray-200">
-            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-              </svg>
+          <div className="space-y-6">
+            <div className="mb-6">
+              <h1 className="text-2xl font-display font-bold text-gray-900">Content Library</h1>
+              <p className="text-gray-600">Access and manage your previously generated "insider" quality content.</p>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Saved Library</h3>
-            <p className="text-gray-500 max-w-sm mx-auto">Your saved posts and templates will appear here. Start generating to build your library!</p>
+            <SavedLibraryUI />
+          </div>
+        )
+      case 'admin':
+        return (
+          <div className="space-y-6">
+            <div className="mb-6">
+              <h1 className="text-2xl font-display font-bold text-gray-900 text-primary-950">System Administration</h1>
+              <p className="text-gray-600">Manage global prompt templates, monitor KPIs, and system health.</p>
+            </div>
+            <AdminDashboardUI />
           </div>
         )
       default:

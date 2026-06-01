@@ -1,44 +1,57 @@
 import React, { useState, useEffect } from 'react'
+import { getLibrary, deleteSavedContent, updateSavedContent } from '../lib/db/content'
 
 export default function SavedLibraryUI() {
   const [savedPosts, setSavedPosts] = useState([])
   const [loading, setLoading] = useState(true)
+  const [editingPost, setEditingPost] = useState(null)
+  const [editContent, setEditContent] = useState('')
 
   useEffect(() => {
-    // Simulate fetching saved posts from DB
-    setTimeout(() => {
-      setSavedPosts([
-        {
-          id: 1,
-          title: 'Spring Frame Trends',
-          category: 'Product & Style',
-          platform: 'Instagram',
-          content: 'The bridge fit on your frames is where comfort meets style. 👓...',
-          date: '2025-05-15'
-        },
-        {
-          id: 2,
-          title: 'Eye Exam Reminder',
-          category: 'Education & Tech',
-          platform: 'Facebook',
-          content: 'When was your last comprehensive eye exam? 👁️...',
-          date: '2025-05-10'
-        },
-        {
-          id: 3,
-          title: 'New Garrett Leight Arrival',
-          category: 'New Inventory',
-          platform: 'Instagram',
-          content: 'The California sun just hit our shelves. ☀️ Garrett Leight California Optical...',
-          date: '2025-05-01'
-        }
-      ])
-      setLoading(false)
-    }, 1000)
+    loadLibrary()
   }, [])
 
-  const handleDelete = (id) => {
-    setSavedPosts(savedPosts.filter(post => post.id !== id))
+  const loadLibrary = async () => {
+    setLoading(true)
+    const { data, error } = await getLibrary()
+    if (!error) {
+      // Mapping database fields to UI fields if necessary
+      setSavedPosts(data.map(item => ({
+        id: item.id,
+        title: item.title || item.category_name || 'Untitled Post',
+        category: item.category_name,
+        platform: item.platform,
+        content: item.content_text,
+        date: new Date(item.updated_at).toLocaleDateString()
+      })))
+    }
+    setLoading(false)
+  }
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this post?')) return
+    const { error } = await deleteSavedContent(id)
+    if (!error) {
+      setSavedPosts(savedPosts.filter(post => post.id !== id))
+    } else {
+      alert('Error deleting post')
+    }
+  }
+
+  const handleEdit = (post) => {
+    setEditingPost(post)
+    setEditContent(post.content)
+  }
+
+  const handleSaveEdit = async () => {
+    if (!editingPost) return
+    const { error } = await updateSavedContent(editingPost.id, { content_text: editContent })
+    if (!error) {
+      setSavedPosts(savedPosts.map(p => p.id === editingPost.id ? { ...p, content: editContent } : p))
+      setEditingPost(null)
+    } else {
+      alert('Error updating post')
+    }
   }
 
   const handleCopy = (content) => {
@@ -110,7 +123,12 @@ export default function SavedLibraryUI() {
                 Copy
               </button>
               <div className="flex items-center gap-3">
-                <button className="text-xs font-bold text-gray-400 hover:text-gray-600">Edit</button>
+                <button 
+                  onClick={() => handleEdit(post)}
+                  className="text-xs font-bold text-gray-400 hover:text-gray-600"
+                >
+                  Edit
+                </button>
                 <button 
                   onClick={() => handleDelete(post.id)}
                   className="text-xs font-bold text-red-400 hover:text-red-600"
@@ -122,6 +140,49 @@ export default function SavedLibraryUI() {
           </div>
         ))}
       </div>
+
+      {/* Edit Modal Overlay */}
+      {editingPost && (
+        <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">Edit Saved Post</h3>
+                <p className="text-xs text-gray-500">{editingPost.title} • {editingPost.platform}</p>
+              </div>
+              <button 
+                onClick={() => setEditingPost(null)}
+                className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white hover:shadow-sm transition-all text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="p-8">
+              <textarea
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                className="w-full h-64 px-4 py-3 rounded-2xl border border-gray-200 focus:ring-2 focus:ring-primary-500 outline-none text-sm leading-relaxed resize-none font-sans text-gray-800"
+              />
+              <div className="mt-6 flex items-center justify-end gap-3">
+                <button 
+                  onClick={() => setEditingPost(null)}
+                  className="px-6 py-2.5 text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button 
+                  onClick={handleSaveEdit}
+                  className="px-8 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-primary-200 hover:bg-primary-700 transition-all active:scale-95"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

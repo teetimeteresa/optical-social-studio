@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import campaignGenerator from '../lib/generator/campaignGenerator'
 import { getGeneratorProfile } from '../lib/db/profiles'
+import { checkGenerationAvailability, generateContentWithGuard } from '../lib/generator/contentGuard'
+import { saveGeneratedContent, saveToLibrary } from '../lib/db/content'
 
 export default function CampaignGeneratorUI() {
   const [themes, setThemes] = useState([])
@@ -13,16 +15,27 @@ export default function CampaignGeneratorUI() {
   const [loading, setLoading] = useState(false)
   const [campaign, setCampaign] = useState(null)
   const [userProfile, setUserProfile] = useState(null)
+  const [availability, setAvailability] = useState(null)
+  const [draftingId, setDraftingId] = useState(null)
+  const [draftedPosts, setDraftedPosts] = useState({})
 
   useEffect(() => {
     setThemes(campaignGenerator.getCampaignThemes())
     getGeneratorProfile().then(profile => {
       setUserProfile(profile)
     })
+    checkGenerationAvailability().then(res => {
+      setAvailability(res)
+    })
   }, [])
 
   const handleGenerateCampaign = async () => {
     if (!selectedThemeId) return
+    if (availability && !availability.available && availability.planTier === 'starter') {
+      alert(availability.reason || 'Upgrade to Pro to use the Campaign Generator.')
+      return
+    }
+
     setLoading(true)
     
     // Simulate delay
@@ -37,6 +50,66 @@ export default function CampaignGeneratorUI() {
       setCampaign(result)
       setLoading(false)
     }, 1500)
+  }
+
+  const handleDraftPost = async (post, idx) => {
+    setDraftingId(idx)
+    
+    const params = {
+      categoryId: post.categoryId || 1, // Fallback to category 1 if missing
+      platform: post.platformName,
+      userProfile,
+      customContext: post.prompt, // Use the generated prompt as context/inspiration
+      source: 'campaign'
+    }
+
+    const { data, error } = await generateContentWithGuard(params)
+
+    if (error) {
+      alert(error.message)
+    } else {
+      setDraftedPosts({
+        ...draftedPosts,
+        [idx]: data.text
+      })
+
+      // Save to history
+      await saveGeneratedContent({
+        category_id: data.categoryId,
+        category_name: data.categoryName,
+        platform: data.platform,
+        tone: data.tone,
+        brand_voice: userProfile?.brand_voice,
+        prompt_text: data.prompt,
+        generated_text: data.text,
+        exams_available_at_generation: userProfile?.exams_available,
+        source: 'campaign'
+      })
+    }
+    
+    setDraftingId(null)
+  }
+
+  const handleSaveToLibrary = async (idx) => {
+    const text = draftedPosts[idx]
+    if (!text) return
+
+    const post = campaign.posts[idx]
+    
+    const { error } = await saveToLibrary({
+      content_text: text,
+      title: `${campaign.theme.name} - Post ${idx + 1}`,
+      platform: post.platformName,
+      category_name: post.categoryName,
+      tone: userProfile?.brand_voice,
+      source: 'campaign'
+    })
+
+    if (error) {
+      alert('Error saving')
+    } else {
+      alert('Saved!')
+    }
   }
 
   if (campaign) {
@@ -76,16 +149,46 @@ export default function CampaignGeneratorUI() {
                   <div className="p-6">
                     <div className="flex items-start gap-4 mb-4">
                       <div className="flex-1">
-                        <div className="bg-slate-50 rounded-xl p-4 text-sm text-gray-700 font-mono whitespace-pre-wrap mb-4">
-                          {post.prompt}
-                        </div>
+                        {draftedPosts[idx] ? (
+                          <div className="bg-slate-50 rounded-xl p-4 text-sm text-gray-700 font-sans whitespace-pre-wrap mb-4 border border-green-100">
+                            {draftedPosts[idx]}
+                          </div>
+                        ) : (
+                          <div className="bg-slate-50 rounded-xl p-4 text-sm text-gray-500 font-mono whitespace-pre-wrap mb-4 italic">
+                            {post.prompt}
+                          </div>
+                        )}
                         <div className="flex items-center gap-2">
-                           <button className="px-4 py-2 bg-green-600 text-white rounded-lg text-xs font-bold hover:bg-green-700 transition-colors">
-                            Copy Prompt
+                           <button 
+                             onClick={() => handleDraftPost(post, idx)}
+                             disabled={draftingId === idx}
+                             className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
+                               draftedPosts[idx] 
+                                ? 'bg-gray-100 text-gray-600 hover:bg-gray-200' 
+                                : 'bg-green-600 text-white hover:bg-green-700'
+                             }`}
+                           >
+                            {draftingId === idx ? 'Generating...' : draftedPosts[idx] ? 'Regenerate' : 'Draft Content'}
                           </button>
-                          <button className="px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors">
-                            Save to Library
-                          </button>
+                          {draftedPosts[idx] && (
+                            <>
+                              <button 
+                                onClick={() => {
+                                  navigator.clipboard.writeText(draftedPosts[idx]);
+                                  alert('Copied!');
+                                }}
+                                className="px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors"
+                              >
+                                Copy Text
+                              </button>
+                              <button 
+                                onClick={() => handleSaveToLibrary(idx)}
+                                className="px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-xs font-bold hover:bg-gray-50 transition-colors"
+                              >
+                                Save to Library
+                              </button>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
