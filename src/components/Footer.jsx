@@ -37,6 +37,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm">
               <li><span className="hover:text-white transition-colors cursor-default">Blog</span></li>
               <li><span className="hover:text-white transition-colors cursor-default">Contact</span></li>
+              <li><Link to="/media" className="hover:text-white transition-colors">Media Kit</Link></li>
               <li><span className="hover:text-white transition-colors cursor-default">Privacy</span></li>
             </ul>
           </div>

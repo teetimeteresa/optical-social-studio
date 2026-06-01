@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { signUp } from '../lib/supabase'
+import { analytics } from '../lib/analytics'
 
 export default function Signup() {
   const navigate = useNavigate()
@@ -53,7 +54,11 @@ export default function Signup() {
 
       // If email confirmation is disabled, redirect to onboarding
       if (data?.session) {
+        analytics.signupCompleted('signup_form')
         navigate('/onboarding')
+      } else {
+        // Email confirmation required — still count as signup
+        analytics.signupCompleted('signup_form')
       }
     } catch (err) {
       setError('An unexpected error occurred. Please try again.')

@@ -3,6 +3,7 @@ import campaignGenerator from '../lib/generator/campaignGenerator'
 import { getGeneratorProfile } from '../lib/db/profiles'
 import { checkGenerationAvailability, generateContentWithGuard } from '../lib/generator/contentGuard'
 import { saveGeneratedContent, saveToLibrary } from '../lib/db/content'
+import { analytics } from '../lib/analytics'
 
 export default function CampaignGeneratorUI() {
   const [themes, setThemes] = useState([])
@@ -37,6 +38,7 @@ export default function CampaignGeneratorUI() {
     }
 
     setLoading(true)
+    analytics.campaignCreated({ themeId: selectedThemeId, postCount: campaignGenerator.getCampaignThemes().find(t => t.id === selectedThemeId)?.postCount || 0 })
     
     // Simulate delay
     setTimeout(() => {

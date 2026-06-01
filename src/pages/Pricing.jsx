@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useSubscription } from '../contexts/SubscriptionContext'
 import { PLANS, createCheckoutSession } from '../lib/stripe.js'
+import { analytics } from '../lib/analytics'
 
 export default function Pricing() {
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuth()
   const { planTier, subscription } = useSubscription()
+
+  useEffect(() => {
+    analytics.pricingPageViewed()
+  }, [])
   const [loading, setLoading] = useState(null) // planId being loaded
   const [error, setError] = useState('')
 
@@ -26,6 +31,7 @@ export default function Pricing() {
       return
     }
 
+    analytics.checkoutInitiated({ planId, price: PLANS[planId]?.monthlyPrice })
     const { url, error: stripeError } = await createCheckoutSession(
       planId,
       user?.id,

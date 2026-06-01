@@ -3,6 +3,7 @@ import { getCategories, getToneOptions, getVariationOptions } from '../lib/gener
 import { getGeneratorProfile } from '../lib/db/profiles'
 import { generateContentWithGuard } from '../lib/generator/contentGuard'
 import { saveGeneratedContent, saveToLibrary } from '../lib/db/content'
+import { analytics, trackContentGeneration } from '../lib/analytics'
 
 export default function ContentGeneratorUI() {
   const [categories, setCategories] = useState([])
@@ -54,6 +55,14 @@ export default function ContentGeneratorUI() {
       setIsGenerating(false)
       return
     }
+
+    // Track generation for analytics
+    trackContentGeneration({
+      categoryId: parseInt(selectedCategory),
+      platform: selectedPlatform,
+      tone: selectedTone,
+      variation: selectedVariation,
+    })
 
     // Save to history automatically
     await saveGeneratedContent({

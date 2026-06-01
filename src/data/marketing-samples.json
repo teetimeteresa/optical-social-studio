@@ -1,0 +1,72 @@
+[
+  {
+    "id": "sample-1",
+    "category": "New Arrivals (Frames)",
+    "tone": "Luxury & Minimalist",
+    "caption": "The details you don’t see at first glance are usually the ones that matter most. The new Matsuda collection has arrived, featuring hand-engraved titanium and artisanal Japanese craftsmanship. These aren’t just frames; they are heirlooms. Come experience the weight and balance in person. #MatsudaEyewear #IndependentOptical #FrameArtistry",
+    "insider_elements": ["hand-engraved titanium", "artisanal Japanese craftsmanship", "weight and balance"]
+  },
+  {
+    "id": "sample-2",
+    "category": "Optical Humor",
+    "tone": "Relatable & Witty",
+    "caption": "The 'optical lottery': taking a sip of hot coffee and immediately losing 100% of your situational awareness. ☕️💨 If your lenses are currently a weather event, come see us for some anti-fog tech that actually works. #OpticianLife #FourEyes #MorningStruggle",
+    "insider_elements": ["anti-fog tech", "situational awareness", "lenses as weather event"]
+  },
+  {
+    "id": "sample-3",
+    "category": "Progressive Lenses",
+    "tone": "Professional & Clinical",
+    "caption": "Forget the 'swimming' sensation of old-school bifocals. Modern digital surfacing allows for a seamless transition between your distance and reading zones. We specialize in custom-compensated designs that map the lens to your specific frame wrap and vertex distance. Visual precision has finally arrived. #ProgressiveLenses #OpticalTech #DigitalSurfacing",
+    "insider_elements": ["digital surfacing", "reading zones", "custom-compensated designs", "frame wrap", "vertex distance"]
+  },
+  {
+    "id": "sample-4",
+    "category": "New Arrivals (Frames)",
+    "tone": "Bold & Trendy",
+    "caption": "Acetate textures so rich you can practically feel the history. Our latest drop from Theo is for the rule-breakers who believe that 'neutral' is a personality type, not a color choice. Statement hinges and sculptural bridges only. #TheoLovesYou #BoldEyewear #IndependentBoutique",
+    "insider_elements": ["Acetate textures", "Statement hinges", "sculptural bridges"]
+  },
+  {
+    "id": "sample-5",
+    "category": "Blue Light & Digital Wellness",
+    "tone": "Professional & Clinical",
+    "caption": "The '3 PM slump' isn't just about caffeine—it's often about digital eye strain. Your eyes work overtime to focus on flickering pixels for 8+ hours a day. Our specialized lens coatings don't just filter light; they reduce peripheral distortion to help your eye muscles finally relax. #DigitalEyeStrain #VisionHealth #WorkFromHome",
+    "insider_elements": ["flickering pixels", "peripheral distortion", "eye muscles relax"]
+  },
+  {
+    "id": "sample-6",
+    "category": "Optical Humor",
+    "tone": "Relatable & Witty",
+    "caption": "Optician: 'How do these feel on your ears?' \nCustomer: *Nodes vigorously while wearing a mask and a hat* 'Perfect.' \nNarrator: They were not perfect. \nDon't settle for 'close enough.' Let us handle the temple-bend and bridge-alignment so you forget you're even wearing them. #OpticianLife #PerfectFit #EyewearProblems",
+    "insider_elements": ["temple-bend", "bridge-alignment"]
+  },
+  {
+    "id": "sample-7",
+    "category": "The Independent Difference",
+    "tone": "Professional & Clinical",
+    "caption": "Why buy independent? Because your face isn't mass-produced. Online retailers use 'average' measurements, but we measure down to the millimeter. From pantoscopic tilt to exact optical centers, we ensure your prescription actually lands where your eyes do. Expertise you can't download. #ShopLocal #IndependentOptical #PrecisionVision",
+    "insider_elements": ["pantoscopic tilt", "optical centers", "measure down to the millimeter"]
+  },
+  {
+    "id": "sample-8",
+    "category": "Frame Materials: Acetate vs. Metal",
+    "tone": "Luxury & Minimalist",
+    "caption": "Cold-pressed titanium meets hand-polished bio-acetate. One offers surgical precision and feather-light strength; the other provides organic warmth and depth of color. Why choose? Curation is about finding the material that speaks to your aesthetic. #EyewearDesign #TitaniumFrames #AcetateEyewear",
+    "insider_elements": ["Cold-pressed titanium", "hand-polished bio-acetate", "depth of color"]
+  },
+  {
+    "id": "sample-9",
+    "category": "Behind the Scenes: The Lab",
+    "tone": "Professional & Clinical",
+    "caption": "There is a specific kind of magic in the lab when a raw lens blank meets a diamond-grit edger. We don't just click 'go'—we supervise every cycle, checking the bevel placement and ensuring the axis is spot-on. It’s where the science of physics meets the art of the perfect fit. #OpticianSkills #OpticalLab #LensCraft",
+    "insider_elements": ["lens blank", "diamond-grit edger", "bevel placement", "axis"]
+  },
+  {
+    "id": "sample-10",
+    "category": "Sunglasses & UV Protection",
+    "tone": "Luxury & Minimalist",
+    "caption": "UV protection shouldn't be an afterthought. Think of polarized lenses as SPF for your internal vision. By filtering out horizontal glare, we aren't just making the world darker; we’re making it sharper. Prioritize your long-term health without compromising your silhouette. #SunSmart #PolarizedLenses #EyewearCuration",
+    "insider_elements": ["horizontal glare", "SPF for internal vision", "silhouette"]
+  }
+]

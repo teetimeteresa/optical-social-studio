@@ -3,6 +3,7 @@ import calendarGenerator from '../lib/generator/calendarGenerator'
 import { getGeneratorProfile } from '../lib/db/profiles'
 import { checkGenerationAvailability, generateContentWithGuard } from '../lib/generator/contentGuard'
 import { saveGeneratedContent } from '../lib/db/content'
+import { analytics } from '../lib/analytics'
 
 export default function CalendarUI() {
   const [calendar, setCalendar] = useState(null)
@@ -28,6 +29,7 @@ export default function CalendarUI() {
     }
     
     setLoading(true)
+    analytics.calendarViewed()
     // Simulate a bit of delay for effect
     setTimeout(() => {
       const newCalendar = calendarGenerator.generateCalendar({
