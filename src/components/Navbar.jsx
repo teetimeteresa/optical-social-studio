@@ -1,16 +1,30 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
+  const { isAuthenticated, user, signOut } = useAuth()
 
   const isActive = (path) => location.pathname === path
 
-  const navLinks = [
+  const handleSignOut = async () => {
+    await signOut()
+    navigate('/')
+  }
+
+  // Public nav links
+  const publicLinks = [
     { path: '/', label: 'Home' },
     { path: '/login', label: 'Login' },
     { path: '/signup', label: 'Get Started' },
+  ]
+
+  // Authenticated nav links
+  const authLinks = [
+    { path: '/dashboard', label: 'Dashboard' },
   ]
 
   return (
@@ -29,7 +43,7 @@ export default function Navbar() {
 
           {/* Desktop nav */}
           <div className="hidden md:flex items-center space-x-6">
-            {navLinks.map((link) => (
+            {(isAuthenticated ? authLinks : publicLinks).map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
@@ -42,9 +56,24 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link to="/signup" className="btn-primary text-sm px-4 py-2">
-              Start Free Trial
-            </Link>
+
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-4">
+                <span className="text-sm text-gray-500">
+                  {user?.user_metadata?.full_name || user?.email}
+                </span>
+                <button
+                  onClick={handleSignOut}
+                  className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <Link to="/signup" className="btn-primary text-sm px-4 py-2">
+                Start Free Trial
+              </Link>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -66,7 +95,7 @@ export default function Navbar() {
         {/* Mobile menu */}
         {isOpen && (
           <div className="md:hidden pb-4 space-y-2">
-            {navLinks.map((link) => (
+            {(isAuthenticated ? authLinks : publicLinks).map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
@@ -80,13 +109,27 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              to="/signup"
-              onClick={() => setIsOpen(false)}
-              className="block px-3 py-2 rounded-md text-sm font-medium text-white bg-primary-500 hover:bg-primary-600 text-center"
-            >
-              Start Free Trial
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <div className="px-3 py-2 text-sm text-gray-500 border-b border-gray-100">
+                  {user?.user_metadata?.full_name || user?.email}
+                </div>
+                <button
+                  onClick={() => { handleSignOut(); setIsOpen(false); }}
+                  className="block w-full text-left px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:bg-red-50"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/signup"
+                onClick={() => setIsOpen(false)}
+                className="block px-3 py-2 rounded-md text-sm font-medium text-white bg-primary-500 hover:bg-primary-600 text-center"
+              >
+                Start Free Trial
+              </Link>
+            )}
           </div>
         )}
       </div>
