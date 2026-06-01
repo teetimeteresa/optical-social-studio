@@ -126,7 +126,7 @@ export default function ContentGeneratorUI() {
               <select 
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500 outline-none text-sm transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none text-sm transition-all"
               >
                 <option value="">Select a category...</option>
                 {categories.map(cat => (
@@ -165,7 +165,7 @@ export default function ContentGeneratorUI() {
                 <select 
                   value={selectedTone}
                   onChange={(e) => setSelectedTone(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 outline-none text-xs"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none text-xs"
                 >
                   {Object.keys(tones).map(t => (
                     <option key={t} value={t}>{t}</option>
@@ -177,7 +177,7 @@ export default function ContentGeneratorUI() {
                 <select 
                   value={selectedVariation}
                   onChange={(e) => setSelectedVariation(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 outline-none text-xs"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none text-xs"
                 >
                   <option value="">Standard</option>
                   {Object.keys(variations).map(v => (
@@ -193,7 +193,7 @@ export default function ContentGeneratorUI() {
                 value={customContext}
                 onChange={(e) => setCustomContext(e.target.value)}
                 placeholder="Add specific brand names (e.g. Garrett Leight), a special event, or specific sale details..."
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500 outline-none h-28 resize-none text-sm placeholder:text-gray-300"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none h-28 resize-none text-sm placeholder:text-gray-300"
               />
             </div>
 

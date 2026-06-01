@@ -167,7 +167,7 @@ export default function AdminDashboardUI() {
                   <div>
                     <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Template Logic</label>
                     <textarea 
-                      className="w-full h-32 p-4 bg-slate-50 border border-slate-100 rounded-2xl text-xs font-mono text-gray-700 focus:ring-2 focus:ring-primary-500 outline-none"
+                      className="w-full h-32 p-4 bg-white border border-slate-100 rounded-2xl text-xs font-mono text-gray-700 focus:ring-2 focus:ring-primary-500 outline-none"
                       defaultValue={selectedCategory.template}
                     />
                   </div>
@@ -197,7 +197,7 @@ export default function AdminDashboardUI() {
                   <select 
                     value={sandboxProfile.brand_voice}
                     onChange={(e) => setSandboxProfile({...sandboxProfile, brand_voice: e.target.value})}
-                    className="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold outline-none"
+                    className="w-full px-4 py-2 bg-white border border-gray-100 rounded-xl text-xs font-bold outline-none text-gray-900"
                   >
                     <option value="Luxury">Luxury Boutique</option>
                     <option value="Relatable">Fun / Relatable</option>
@@ -211,7 +211,7 @@ export default function AdminDashboardUI() {
                   <select 
                     value={selectedCategory.id}
                     onChange={(e) => setSelectedCategory(CATEGORIES.find(c => c.id === parseInt(e.target.value)))}
-                    className="w-full px-4 py-2 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold outline-none"
+                    className="w-full px-4 py-2 bg-white border border-gray-100 rounded-xl text-xs font-bold outline-none text-gray-900"
                   >
                     {CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { useAuth } from './AuthContext'
 import { getSubscription, createFreeSubscription } from '../lib/db/subscriptions.js'
 import { checkFeatureAccess } from '../lib/featureAccess.js'
@@ -6,54 +6,77 @@ import { checkFeatureAccess } from '../lib/featureAccess.js'
 const SubscriptionContext = createContext(null)
 
 export function SubscriptionProvider({ children }) {
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, loading: authLoading } = useAuth()
   const [subscription, setSubscription] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
+    let isMounted = true
+
     async function loadSubscription() {
+      // Wait for auth to settle before loading subscription
+      if (authLoading) return
+
       if (!isAuthenticated || !user) {
-        setSubscription(null)
-        setLoading(false)
+        if (isMounted) {
+          setSubscription(null)
+          setLoading(false)
+        }
         return
       }
 
+      setLoading(true)
       try {
-        const { subscription: sub, error } = await getSubscription()
+        const { subscription: sub, error: subError } = await getSubscription()
 
-        if (error || !sub) {
-          // No subscription yet — create free trial
-          const { subscription: newSub } = await createFreeSubscription()
-          setSubscription(newSub)
+        if (subError) {
+          console.error('Subscription fetch error:', subError)
+          if (isMounted) setError(subError.message)
+          // Don't create a subscription silently on error
+          if (isMounted) setLoading(false)
+          return
+        }
+
+        if (!sub) {
+          // First time user — create free trial
+          const { subscription: newSub, error: createError } = await createFreeSubscription()
+          if (createError) {
+            console.error('Failed to create free subscription:', createError)
+            if (isMounted) setError(createError.message)
+          } else {
+            if (isMounted) setSubscription(newSub)
+          }
         } else {
-          setSubscription(sub)
+          if (isMounted) setSubscription(sub)
         }
       } catch (err) {
         console.error('Failed to load subscription:', err)
-        setSubscription(null)
+        if (isMounted) setError(err.message)
       } finally {
-        setLoading(false)
+        if (isMounted) setLoading(false)
       }
     }
 
     loadSubscription()
-  }, [isAuthenticated, user])
 
-  const refreshSubscription = async () => {
+    return () => { isMounted = false }
+  }, [isAuthenticated, user, authLoading])
+
+  const refreshSubscription = useCallback(async () => {
     const { subscription: sub } = await getSubscription()
     setSubscription(sub)
-  }
+    return sub
+  }, [])
 
-  /**
-   * Check if a feature is accessible
-   */
-  const canAccess = (featureName) => {
+  const canAccess = useCallback((featureName) => {
     return checkFeatureAccess(subscription, featureName)
-  }
+  }, [subscription])
 
   const value = {
     subscription,
     loading,
+    error,
     refreshSubscription,
     canAccess,
     isActive: subscription?.status === 'active' || subscription?.status === 'trialing',

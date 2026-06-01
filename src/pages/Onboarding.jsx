@@ -64,7 +64,7 @@ export default function Onboarding() {
               type="text"
               value={profile.shopName}
               onChange={(e) => setProfile({ ...profile, shopName: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 outline-none"
+              className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none"
               placeholder="e.g., Crystal Vision Boutique"
             />
           </div>
@@ -74,7 +74,7 @@ export default function Onboarding() {
               type="text"
               value={profile.location}
               onChange={(e) => setProfile({ ...profile, location: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 outline-none"
+              className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none"
               placeholder="City, State"
             />
           </div>
@@ -105,7 +105,7 @@ export default function Onboarding() {
               <select
                 value={profile.shopType}
                 onChange={(e) => setProfile({ ...profile, shopType: e.target.value })}
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 outline-none"
+                className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none"
               >
                 <option value="independent">Independent</option>
                 <option value="boutique">Boutique</option>
@@ -118,7 +118,7 @@ export default function Onboarding() {
               <select
                 value={profile.locations}
                 onChange={(e) => setProfile({ ...profile, locations: e.target.value })}
-                className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 outline-none"
+                className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none"
               >
                 <option value="1">1</option>
                 <option value="2">2</option>
@@ -218,7 +218,7 @@ export default function Onboarding() {
             <select
               value={profile.targetAudience}
               onChange={(e) => setProfile({ ...profile, targetAudience: e.target.value })}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary-500 outline-none"
+              className="w-full px-4 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 focus:ring-2 focus:ring-primary-500 outline-none"
             >
               {audiences.map(aud => (
                 <option key={aud.id} value={aud.id}>{aud.label}</option>

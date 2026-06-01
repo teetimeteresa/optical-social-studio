@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import samples from '../data/marketing-samples.json'
+import { PLANS } from '../lib/stripe'
 
 const features = [
   {
@@ -40,37 +41,9 @@ const features = [
   },
 ]
 
-const pricing = [
-  {
-    name: 'Starter',
-    price: '$19',
-    period: '/month',
-    description: 'For solo opticians getting started with social media.',
-    features: ['Content generation for single location', 'Social media post drafts', 'Basic content ideas', 'Email support'],
-    cta: 'Start Free Trial',
-    featured: false,
-  },
-  {
-    name: 'Pro',
-    price: '$39',
-    period: '/month',
-    description: 'For shops serious about their social presence.',
-    features: ['Everything in Starter', '30-day content calendars', 'Campaign Generator', 'Video script drafts', 'Priority support'],
-    cta: 'Start Free Trial',
-    featured: true,
-  },
-  {
-    name: 'Agency',
-    price: '$79',
-    period: '/month',
-    description: 'For multi-location optical groups.',
-    features: ['Everything in Pro', 'Multi-location management', 'High-volume generation', 'Dedicated account manager', 'API access'],
-    cta: 'Contact Sales',
-    featured: false,
-  },
-]
-
 export default function Home() {
+  const planList = Object.values(PLANS)
+
   return (
     <>
       {/* Hero Section */}
@@ -82,16 +55,16 @@ export default function Home() {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 to-accent-500"> Sounds Like You</span>
             </h1>
             <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-              The AI marketing assistant built for independent optical shops. Generate insider-quality posts, 
-              video scripts, and campaigns — without the overhead of an agency or the cringe of generic AI.
+              The AI marketing assistant built specifically for independent optical shops. Generate technical, high-converting posts, 
+              video scripts, and campaigns — without the overhead of a generic marketing agency.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/signup" className="btn-accent text-lg px-8 py-4 shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200">
+              <Link to="/signup" className="btn-primary text-lg px-8 py-4 shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-200">
                 Start Your Free Trial
               </Link>
-              <Link to="/login" className="btn-secondary text-lg px-8 py-4">
-                Watch Demo
-              </Link>
+              <a href="#samples" className="btn-secondary text-lg px-8 py-4">
+                See Samples
+              </a>
             </div>
             <p className="mt-4 text-sm text-gray-500">No credit card required. Limited free generations to get started.</p>
           </div>
@@ -110,11 +83,11 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {features.map((feature, i) => (
-              <div key={i} className="p-6 rounded-xl border border-gray-200 hover:border-primary-200 hover:shadow-lg transition-all duration-200">
-                <div className="w-12 h-12 rounded-lg bg-primary-50 flex items-center justify-center mb-4">
+              <div key={i} className="p-8 rounded-2xl border border-gray-100 hover:border-primary-200 hover:shadow-xl transition-all duration-300 bg-white group">
+                <div className="w-14 h-14 rounded-2xl bg-primary-50 flex items-center justify-center mb-6 shadow-inner group-hover:scale-110 transition-transform duration-300">
                   {feature.icon}
                 </div>
-                <h3 className="font-semibold text-lg text-gray-900 mb-2">{feature.title}</h3>
+                <h3 className="font-display font-bold text-xl text-gray-900 mb-3">{feature.title}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
               </div>
             ))}
@@ -133,20 +106,28 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {samples.slice(0, 3).map((sample) => (
-              <div key={sample.id} className="bg-white p-6 rounded-xl shadow-md border border-accent-100 flex flex-col">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-accent-600 bg-accent-50 px-2 py-1 rounded">
-                    {sample.category}
-                  </span>
-                  <span className="text-[10px] text-gray-400 italic">{sample.tone}</span>
+              <div key={sample.id} className="bg-white rounded-2xl shadow-xl shadow-accent-200/20 border border-accent-100 flex flex-col overflow-hidden transform hover:-translate-y-1 transition-all duration-300">
+                <div className="p-4 border-b border-gray-50 bg-gray-50/50 flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-400 to-accent-400 flex items-center justify-center text-white text-[10px] font-bold shadow-sm">OS</div>
+                  <div className="text-[11px] font-bold text-gray-700">Your Optical Shop</div>
                 </div>
-                <p className="text-gray-800 text-sm leading-relaxed mb-6 italic flex-grow">"{sample.caption}"</p>
-                <div className="flex flex-wrap gap-2 mt-auto pt-4 border-t border-gray-50">
-                  {sample.insider_elements.map((el, idx) => (
-                    <span key={idx} className="text-[10px] bg-primary-50 text-primary-700 px-2 py-0.5 rounded-full border border-primary-100">
-                      {el}
+                <div className="p-6 flex-grow">
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-accent-600 bg-accent-50 px-2.5 py-1 rounded-md">
+                      {sample.category}
                     </span>
-                  ))}
+                    <span className="text-[10px] text-gray-400 italic">{sample.tone}</span>
+                  </div>
+                  <p className="text-gray-800 text-[13px] leading-relaxed mb-6 font-medium italic">"{sample.caption}"</p>
+                </div>
+                <div className="px-6 py-4 bg-primary-50/10 border-t border-primary-50">
+                  <div className="flex flex-wrap gap-2">
+                    {sample.insider_elements.map((el, idx) => (
+                      <span key={idx} className="text-[9px] font-bold bg-white text-primary-700 px-2 py-1 rounded-full border border-primary-100 shadow-sm">
+                        {el}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             ))}
@@ -227,45 +208,47 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-stretch">
-            {pricing.map((plan, i) => (
+            {planList.map((plan) => (
               <div
-                key={i}
-                className={`rounded-2xl p-8 border-2 transition-all flex flex-col ${
-                  plan.featured
-                    ? 'border-primary-500 bg-white shadow-xl md:scale-105 relative z-10'
-                    : 'border-gray-200 bg-white hover:border-primary-200'
+                key={plan.id}
+                className={`rounded-[2rem] p-10 border-2 transition-all duration-300 flex flex-col bg-white ${
+                  plan.popular
+                    ? 'border-primary-500 shadow-2xl md:scale-105 relative z-10'
+                    : 'border-gray-100 hover:border-primary-200 hover:shadow-xl'
                 }`}
               >
-                {plan.featured && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary-500 text-white text-xs font-bold px-4 py-1 rounded-full">
+                {plan.popular && (
+                  <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary-500 text-white text-[10px] font-black uppercase tracking-widest px-6 py-1.5 rounded-full shadow-lg">
                     Most Popular
                   </span>
                 )}
-                <h3 className="font-display font-bold text-2xl text-gray-900 mb-2">{plan.name}</h3>
+                <h3 className="font-display font-bold text-2xl text-gray-900 mb-2 uppercase tracking-tight">{plan.name}</h3>
                 <div className="flex items-baseline mb-4">
-                  <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
-                  <span className="text-gray-500 ml-1">{plan.period}</span>
+                  <span className="text-5xl font-display font-black text-gray-900 tracking-tighter">${plan.monthlyPrice}</span>
+                  <span className="text-gray-400 font-bold ml-2">/mo</span>
                 </div>
-                <p className="text-gray-600 text-sm mb-6">{plan.description}</p>
-                <ul className="space-y-3 mb-8 flex-grow">
+                <p className="text-gray-600 text-sm mb-8 font-medium leading-relaxed">{plan.description}</p>
+                <ul className="space-y-4 mb-10 flex-grow">
                   {plan.features.map((feat, j) => (
-                    <li key={j} className="flex items-start text-sm text-gray-600">
-                      <svg className="w-5 h-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
+                    <li key={j} className="flex items-start text-sm text-gray-600 font-medium">
+                      <div className="w-5 h-5 rounded-full bg-green-50 flex items-center justify-center mr-3 flex-shrink-0 mt-0.5">
+                        <svg className="w-3 h-3 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
                       {feat}
                     </li>
                   ))}
                 </ul>
                 <Link
                   to="/signup"
-                  className={`block text-center w-full py-3 rounded-lg font-semibold transition-all ${
-                    plan.featured
-                      ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-md hover:shadow-lg'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  className={`block text-center w-full py-4 rounded-2xl font-bold transition-all duration-200 ${
+                    plan.popular
+                      ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-lg shadow-primary-200/50 hover:shadow-xl'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold'
                   }`}
                 >
-                  {plan.cta}
+                  {plan.id === 'agency' ? 'Contact Sales' : 'Start Free Trial'}
                 </Link>
               </div>
             ))}

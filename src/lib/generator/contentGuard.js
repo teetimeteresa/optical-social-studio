@@ -22,14 +22,17 @@ import { generateContent } from './contentGenerator.js'
 export async function generateContentWithGuard(params) {
   try {
     // 1. Check subscription
-    const { subscription } = await getSubscription()
+    const { subscription, error: subError } = await getSubscription()
 
     if (!subscription) {
+      const isLoggedOut = subError?.message === 'Not authenticated'
       return {
         data: null,
         error: {
           code: 'NO_SUBSCRIPTION',
-          message: 'Please create an account to start generating content.',
+          message: isLoggedOut 
+            ? 'Please create an account to start generating content.' 
+            : 'No active subscription found. Please check your account settings.',
         },
       }
     }

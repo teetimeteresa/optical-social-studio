@@ -280,7 +280,7 @@ export default function CampaignGeneratorUI() {
                   <input 
                     type="text" 
                     placeholder="e.g., 20% off all designer frames"
-                    className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-100 focus:outline-none focus:border-green-300 transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-gray-100 focus:outline-none focus:border-green-300 transition-colors text-gray-900"
                     value={promoDetails.offer}
                     onChange={e => setPromoDetails({...promoDetails, offer: e.target.value})}
                   />
@@ -290,7 +290,7 @@ export default function CampaignGeneratorUI() {
                   <input 
                     type="text" 
                     placeholder="e.g., Next weekend only!"
-                    className="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-100 focus:outline-none focus:border-green-300 transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-gray-100 focus:outline-none focus:border-green-300 transition-colors text-gray-900"
                     value={promoDetails.dates}
                     onChange={e => setPromoDetails({...promoDetails, dates: e.target.value})}
                   />
