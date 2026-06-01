@@ -38,7 +38,8 @@ export default function Footer() {
               <li><span className="hover:text-white transition-colors cursor-default">Blog</span></li>
               <li><span className="hover:text-white transition-colors cursor-default">Contact</span></li>
               <li><Link to="/media" className="hover:text-white transition-colors">Media Kit</Link></li>
-              <li><span className="hover:text-white transition-colors cursor-default">Privacy</span></li>
+              <li><Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link></li>
             </ul>
           </div>
         </div>

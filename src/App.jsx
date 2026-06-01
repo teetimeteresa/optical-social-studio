@@ -11,6 +11,8 @@ import Dashboard from './pages/Dashboard'
 import Onboarding from './pages/Onboarding'
 import Pricing from './pages/Pricing'
 import MediaKit from './pages/MediaKit'
+import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
 
 export default function App() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
               <Route path="/signup" element={<Signup />} />
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/media" element={<MediaKit />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
               <Route
                 path="/dashboard"
                 element={
