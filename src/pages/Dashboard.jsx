@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import ContentGeneratorUI from '../components/ContentGeneratorUI'
+import CalendarUI from '../components/CalendarUI'
+import CampaignGeneratorUI from '../components/CampaignGeneratorUI'
 
 const quickActions = [
   { id: 'generator', label: 'New Post', description: 'Generate a social media post', color: 'bg-primary-500' },
@@ -140,27 +142,22 @@ export default function Dashboard() {
         )
       case 'calendar':
         return (
-          <div className="py-20 text-center bg-white rounded-3xl border-2 border-dashed border-gray-200">
-            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
+          <div className="space-y-6">
+            <div className="mb-6">
+              <h1 className="text-2xl font-display font-bold text-gray-900">30-Day Content Calendar</h1>
+              <p className="text-gray-600">Automate your entire month's strategy with industry-specific content.</p>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">30-Day Calendar View</h3>
-            <p className="text-gray-500 max-w-sm mx-auto">This feature is coming soon! You'll be able to schedule and automate your entire month's content here.</p>
+            <CalendarUI />
           </div>
         )
       case 'campaigns':
         return (
-          <div className="py-20 text-center bg-white rounded-3xl border-2 border-dashed border-gray-200">
-            <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg className="w-10 h-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-              </svg>
+          <div className="space-y-6">
+            <div className="mb-6">
+              <h1 className="text-2xl font-display font-bold text-gray-900">Campaign Generator</h1>
+              <p className="text-gray-600">Launch a multi-post marketing blitz for sales, health awareness, or new arrivals.</p>
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Campaign Generator</h3>
-            <p className="text-gray-500 max-w-sm mx-auto">Build cohesive marketing campaigns across multiple platforms. (In Development)</p>
+            <CampaignGeneratorUI />
           </div>
         )
       case 'library':
