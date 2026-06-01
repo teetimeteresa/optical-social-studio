@@ -17,9 +17,9 @@ export default function Navbar() {
 
   // Public nav links
   const publicLinks = [
-    { path: '/', label: 'Home' },
+    { path: '/#features', label: 'Features' },
+    { path: '/#pricing', label: 'Pricing' },
     { path: '/login', label: 'Login' },
-    { path: '/signup', label: 'Get Started' },
   ]
 
   // Authenticated nav links

@@ -100,7 +100,7 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 bg-white">
+      <section id="features" className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="section-heading mb-4">Built for Optical Professionals</h2>
@@ -218,7 +218,7 @@ export default function Home() {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-20 bg-gray-50">
+      <section id="pricing" className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="section-heading mb-4">Simple, Transparent Pricing</h2>
@@ -226,13 +226,13 @@ export default function Home() {
               Start with a free trial. No surprises, no hidden fees.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-stretch">
             {pricing.map((plan, i) => (
               <div
                 key={i}
                 className={`rounded-2xl p-8 border-2 transition-all flex flex-col ${
                   plan.featured
-                    ? 'border-primary-500 bg-white shadow-xl scale-105 relative z-10'
+                    ? 'border-primary-500 bg-white shadow-xl md:scale-105 relative z-10'
                     : 'border-gray-200 bg-white hover:border-primary-200'
                 }`}
               >

@@ -25,8 +25,8 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold mb-3 text-sm uppercase tracking-wider">Product</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/" className="hover:text-white transition-colors">Features</Link></li>
-              <li><Link to="/" className="hover:text-white transition-colors">Pricing</Link></li>
+              <li><Link to="/#features" className="hover:text-white transition-colors">Features</Link></li>
+              <li><Link to="/#pricing" className="hover:text-white transition-colors">Pricing</Link></li>
               <li><Link to="/signup" className="hover:text-white transition-colors">Free Trial</Link></li>
             </ul>
           </div>
